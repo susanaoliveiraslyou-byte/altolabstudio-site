@@ -109,7 +109,7 @@ checkoutElements.init('salesFunnel').mount('#hotmart-sales-funnel')
 </div>
 <script>
 /* COOKIES Y PIXEL (Alto Lab Pixel 1708045594704573): misma clave que la página de ventas ("altolab_cookies").
-   Aceptar = PageView + ViewContent. Rechazar = el pixel nunca se carga. La compra (Purchase) la envía la Hotmart. */
+   PageView + ViewContent en cuanto abre la página (2026-12-17, sin esperar al aviso). La compra (Purchase) la envía la Hotmart. */
 (function () {
   var CHAVE = 'altolab_cookies', ID = '1708045594704573';
   var barra = document.getElementById('cookies');
@@ -131,11 +131,11 @@ checkoutElements.init('salesFunnel').mount('#hotmart-sales-funnel')
     var b = e.target.closest('[data-cookies]'); if (!b) { return; }
     var antes = ler();
     if (b.getAttribute('data-cookies') === 'aceitar') { gravar('aceite'); barra.hidden = true; carregarPixel(); }
-    else { gravar('recusado'); barra.hidden = true; if (antes === 'aceite' && carregado) { location.reload(); } }
+    else { gravar('recusado'); barra.hidden = true; }
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-gerir-cookies]')) { e.preventDefault(); barra.hidden = false; } });
   var escolha = ler();
-  if (escolha === 'aceite') { carregarPixel(); } else if (escolha !== 'recusado') { barra.hidden = false; }
+  carregarPixel(); /* 2026-12-17: sin esperar al aviso de cookies */ if (escolha !== 'aceite' && escolha !== 'recusado') { barra.hidden = false; }
 })();
 </script>
 </body>

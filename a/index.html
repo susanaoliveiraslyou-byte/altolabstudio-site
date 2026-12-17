@@ -517,7 +517,7 @@ var COOKIE_CHAVE = 'altolab_cookies';
     if (sck) u.searchParams.set('sck', sck);
     a.setAttribute('href', u.toString());
     a.addEventListener('click', function () {
-      // InitiateCheckout solo si la persona aceptó las cookies (sin aceptar, window.fbq no existe)
+      // InitiateCheckout siempre (el pixel carga al abrir la página, 2026-12-17)
       if (window.fbq) { try { fbq('trackSingle', PIXEL_ID, 'InitiateCheckout', { content_name: chave, content_category: 'sistema_hoja_lista', currency: 'USD', value: PRECIO, num_items: 1, variante: VERSAO }); } catch (e) {} }
     });
   });
@@ -526,9 +526,9 @@ var COOKIE_CHAVE = 'altolab_cookies';
 <script>
 /* ==================== COOKIES Y PIXEL DE META (Alto Lab Pixel) ====================
    - Elección guardada en localStorage, clave COOKIE_CHAVE: "aceite" o "recusado".
-   - Sin elección: muestra el aviso. "Aceptar": carga el pixel (PageView + ViewContent).
-     "Rechazar": el pixel nunca se carga (ningún pedido a connect.facebook.net ni a facebook.com).
-   - "Gestionar cookies" (pie) reabre el aviso. Si pasa de aceptado a rechazado, la página se recarga.
+   - 2026-12-17 (decisión de la dueña): el pixel carga en cuanto abre la página (PageView + ViewContent),
+     sin esperar al aviso. El aviso sigue apareciendo hasta que la persona elige.
+   - "Gestionar cookies" (pie) reabre el aviso.
    - La barra va abajo; si tapa un botón de compra, pasa arriba. */
 (function () {
   var barra = document.getElementById('cookies');
@@ -573,7 +573,7 @@ var COOKIE_CHAVE = 'altolab_cookies';
     if (!b) { return; }
     var antes = ler();
     if (b.getAttribute('data-cookies') === 'aceitar') { gravar('aceite'); esconder(); carregarPixel(); }
-    else { gravar('recusado'); esconder(); if (antes === 'aceite' && carregado) { window.location.reload(); } }
+    else { gravar('recusado'); esconder(); }
   });
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-gerir-cookies]')) { e.preventDefault(); mostrar(); }
@@ -581,8 +581,8 @@ var COOKIE_CHAVE = 'altolab_cookies';
   window.addEventListener('scroll', agendar, { passive: true });
   window.addEventListener('resize', agendar);
   var escolha = ler();
-  if (escolha === 'aceite') { carregarPixel(); }
-  else if (escolha !== 'recusado') { mostrar(); }
+  carregarPixel();   // 2026-12-17: sem esperar pelo aviso de cookies
+  if (escolha !== 'aceite' && escolha !== 'recusado') { mostrar(); }
 })();
 </script>
 </body>
